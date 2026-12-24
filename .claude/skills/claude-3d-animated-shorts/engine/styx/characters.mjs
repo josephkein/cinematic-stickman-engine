@@ -1,3 +1,4 @@
+import {pinLimb} from './action-stage.mjs';
 import * as THREE from 'three';
 import {Character, LOOKS, SHAPES, LOOK_LIGHT, setFaceLight, withCardTree} from './local/kit.mjs';
 import {applyStyxHands, placeStyxRoot, poseAngles, styxExpression, viewFor} from './styx-motion.mjs';
@@ -277,6 +278,10 @@ export function updateStyxCharacters(scene, camera, seconds, tod='day', mood=0, 
     if (visual.parent!==slot) {
       slot.clear();
       slot.add(visual);
+    }
+    if (person.contacts) {
+      person.contactErrors = Object.fromEntries(Object.entries(person.contacts).map(
+        ([name,goal]) => [name,pinLimb(visual,name,goal)]));
     }
     if (litCharacters && person.lit !== false) applyLitStyxShaders(slot);
     for (const [prop,name] of actor.attachments ?? []) {

@@ -5,8 +5,9 @@
 Open your local engine checkout in Antigravity. Open the repository root so the project skill is available. If you need a fresh copy, use a GitHub account with access to the private repository.
 
 ```powershell
-git clone https://github.com/12valor/3d-stickman-animation-engine.git
-cd 3d-stickman-animation-engine
+$source = Read-Host "Enter the URL of your cinematic engine repository"
+git clone $source cinematic-stickman-engine
+cd cinematic-stickman-engine
 ```
 
 Antigravity discovers workspace skills from `.agents/skills/3d-stickman-animation-engine/SKILL.md` and `.agents/skills.json` (which also registers `.claude/skills/claude-3d-animated-shorts`), and follows the shared rules in [PRODUCTION_STANDARDS.md](PRODUCTION_STANDARDS.md) and [AGENTS.md](AGENTS.md). In the Antigravity App or CLI, you can invoke `/3d-stickman-animation-engine` or `/claude-3d-animated-shorts`. In the IDE, check the agent panel’s **Customizations** menu for the skills. [Antigravity skill documentation](https://antigravity.google/docs/skills/)

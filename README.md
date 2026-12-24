@@ -1,10 +1,10 @@
-# UPDATED STEP NA TO GUYS, ONE PROMPT NALANG ANG PI-PASTE NIYO SA MGA AI NIYO, PARA MAS MABILIS NIYO MA INSTALL ON NIYO YUNG ALLOW ALL ACCESS SA MGA AI NIYO PARA HINDI NA NIYA NEED NG PERMISSION NIYO PARA MAG INSTALL NANG MGA TOOLS NA KAILANGAN (UGALIING MAGBASA)
+# Cinematic Stickman Engine
 
-# SUNDIN NIYO LANG YUNG TUTORIAL KO SA GIEOTUTORIALS.SITE
+A derivative of [12valor's engine](https://github.com/12valor/3d-stickman-animation-engine/tree/24ada8f9cbd23d0c3882da3f1ccc1987e8cecfbc). Original licenses and credits are retained.
 
-# HINDI PWEDE SA MOBILE
+**[Start with the cinematic guide](CINEMATIC.md)** for the orchard demo, timed narration, subtitles, camera direction, eight starter settings and QA. Ask a coding agent working in this checkout to “Start a cinematic stickman short and suggest five original topics.” The agent waits for your topic selection and voice-over.
 
-# 3D Stickman Animation Engine
+## Original engine capabilities
 
 Create vertical (9:16) or custom-aspect 3D animated shorts with physically lit Styx characters, real licensed 3D architectural environments (Three.js + Blender GLB), continuous 3D camera movement, configurable sound design, and automated QA. Watch [Office Click](office-click.mp4), the included silent demo.
 
@@ -36,7 +36,7 @@ Download and set up the 3D Stickman Animation Engine in my Windows workspace. Ru
 
 Check for Git, Node.js 22 with npm, Python 3, Google Chrome, and FFmpeg with ffprobe (and Blender if installed for custom 3D GLB sets). Use winget to install missing tools when available. If Chrome is in a custom location, set CHROME to its executable path.
 
-Clone the main branch of https://github.com/12valor/3d-stickman-animation-engine.git and open the checkout root. If a checkout already exists, reuse it, preserve local changes, and update it only if it can be fast-forwarded safely.
+Open the root of this cinematic engine checkout or clone the repository supplied with this prompt. If a checkout already exists, reuse it, preserve local changes, and update it only if it can be fast-forwarded safely.
 
 From the checkout root, build Styx from the included animated-shorts-kit.zip:
 

@@ -1,5 +1,7 @@
 # Claude Code Instructions — 3D Stickman Animation Engine
 
+For cinematic shorts follow the repository's [cinematic guide](CINEMATIC.md). Offer five original topics, wait for a choice, draft the script and wait for the user's recording. Skip steps already satisfied. Use measured narration timings to prepare the story input for `new-episode.cjs <name> --cinematic <story.json>`. Review and customize staging before export. The procedural preset is self-contained. Apply the asset standards for any external models or textures. Technical test renders can use the silent built-in example.
+
 Follow the shared engine standards in [PRODUCTION_STANDARDS.md](PRODUCTION_STANDARDS.md), the agent overview in [AGENTS.md](AGENTS.md), and the detailed skill workflow in [.claude/skills/claude-3d-animated-shorts/SKILL.md](.claude/skills/claude-3d-animated-shorts/SKILL.md).
 
 Key defaults for every new production:
