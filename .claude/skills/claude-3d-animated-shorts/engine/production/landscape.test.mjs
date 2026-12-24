@@ -103,3 +103,16 @@ test('HDR downsampling preserves sky orientation and limits isolated sun peaks',
   assert.ok(T.DataUtils.fromHalfFloat(tex.image.data[0]) < 0.6);
   assert.equal(T.DataUtils.fromHalfFloat(tex.image.data[4]), 0.5);
 });
+
+test('low-angle interior shots see a ceiling above the back wall', () => {
+  for (const environment of ['house', 'school', 'hospital']) {
+    const scene = new T.Scene();
+    const wood = { map: new T.Texture(), normalMap: new T.Texture(), aoMap: new T.Texture() };
+    const assets = { maps: { old_wood_floor: wood } };
+    const { root } = createScenery(scene, { environment, seed: 7, assets });
+    scene.updateMatrixWorld();
+    const ray = new T.Raycaster(new T.Vector3(0, 1.5, 2), new T.Vector3(0, 0.52, -1).normalize());
+    const [surface] = ray.intersectObject(root);
+    assert.ok(surface && surface.point.y > 3.4 && surface.point.z > -4, environment);
+  }
+});

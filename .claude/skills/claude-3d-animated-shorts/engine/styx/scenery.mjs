@@ -28,7 +28,40 @@ export function frond() {
 function furnish(root, kind, rand, assets) {
   const wood = assets ? pbr(assets.maps, 'old_wood_floor', '#ffffff', 3, 3) : surface('#c48957', rand, 2);
   box(root, wood, [0, -0.08, 0], [14, 0.16, 15]);
-  box(root, '#d8e4d6', [0, 2, -4], [14, 4, 0.15]);
+  if (assets) {
+    // Close the room for low camera angles without blocking the daylight key.
+    box(root, '#fcf6e6', [0, 3.67, 0], [14, 0.18, 15], false);
+    for (const x of [-7, 7]) box(root, '#d4d7c7', [x, 1.8, 0], [0.18, 3.6, 15], false);
+    box(root, '#f4ead3', [0, 3.5, -3.85], [14, 0.16, 0.19]);
+    box(root, wood, [0, 0.085, -3.84], [14, 0.17, 0.11]);
+  }
+  if (assets && kind === 'house') {
+    // A recessed window, continuous sill and folded curtains above the sofa.
+    for (const sign of [-1, 1]) box(root, '#d8e4d6', [sign * 4.25, 1.8, -4], [5.5, 3.6, 0.15]);
+    box(root, '#d8e4d6', [0, 0.63, -4], [3, 1.26, 0.15]);
+    box(root, '#d8e4d6', [0, 3.32, -4], [3, 0.56, 0.15]);
+    const glass = new T.MeshStandardMaterial({
+      color: '#c1d9e1',
+      metalness: 0.18,
+      roughness: 0.19,
+      opacity: 0.38,
+      transparent: true,
+    });
+    box(root, glass, [0, 2.15, -4], [3, 1.78, 0.025], false);
+    for (const x of [-1.5, -0.5, 0.5, 1.5]) box(root, wood, [x, 2.15, -3.93], [0.055, 1.83, 0.16]);
+    for (const y of [1.26, 2.55, 3.04]) box(root, wood, [0, y, -3.93], [3.14, 0.056, 0.17]);
+    box(root, '#efe3c9', [0, 1.22, -3.84], [3.45, 0.09, 0.39]);
+    box(root, wood, [0, 3.19, -3.73], [3.95, 0.043, 0.05]);
+    for (const sign of [-1, 1])
+      for (let k = 0; k < 9; k++) {
+        oval(
+          root,
+          k % 2 ? '#cfb498' : '#f9e5c5',
+          [sign * (1.22 + k * 0.074), 2.04, -3.71 + 0.046 * (k % 2)],
+          [0.084, 1.19, 0.092],
+        );
+      }
+  } else box(root, '#d8e4d6', [0, 2, -4], [14, 4, 0.15]);
   for (const x of [-4, 4]) {
     box(root, '#88c8e5', [x, 1.85, -3.88], [2.8, 2, 0.08]);
     for (const dx of [-1.4, 0, 1.4]) box(root, '#fff7dc', [x + dx, 1.85, -3.8], [0.09, 2.15, 0.11]);
