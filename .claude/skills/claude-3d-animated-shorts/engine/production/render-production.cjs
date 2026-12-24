@@ -81,6 +81,9 @@ async function main() {
       if (!fileWithin(episode, asset.path) && !fileWithin(engine, asset.path)) throw new Error('Missing or invalid declared asset ' + asset.path);
     }
   }
+  if (plan.cinematic?.landscape !== undefined && !['natural', 'procedural'].includes(plan.cinematic.landscape)) {
+    throw new Error('Expected natural or procedural landscape');
+  }
   if (values.validate) {
     console.log(`Validated ${validation.totalFrames} frames`);
     return;
@@ -94,6 +97,10 @@ async function main() {
   if (!crf) throw new Error('Unknown encoding quality ' + quality);
   const [width, height] = dimensions(plan.width, plan.height, values.preview);
   const selected = frameSelection(plan.shots, values.shots?.split(',').map(id => id.trim()).filter(Boolean) || []);
+  if (plan.cinematic?.landscape === 'natural') {
+    const { prepareLandscape } = await import('./landscape-assets.mjs');
+    await prepareLandscape(plan, episode);
+  }
   const hash = createHash('sha256').update(source).update(JSON.stringify([width, height, process.env.CHROME, process.env.LOOK, process.env.STYLE, process.env.XQ]));
   hashSources(hash, engine);
   hashSources(hash, episode);

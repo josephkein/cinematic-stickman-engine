@@ -31,7 +31,7 @@ const CHROME = process.env.CHROME || ['C:/Program Files/Google/Chrome/Applicatio
   page.on('pageerror', e => failures.push(e.stack || e.message));
   page.on('console', m => console.log('console:', m.text()));
   await page.goto(`http://127.0.0.1:${port}/${process.env.PAGE || "index.html"}?w=${w}&h=${h}&look=${process.env.LOOK || 'c'}&style=${process.env.STYLE || 'ph'}${process.env.XQ || ''}`);
-  await page.waitForFunction('window.ready', { timeout: 30000 }).catch(error => {
+  await page.waitForFunction('window.ready', { timeout: 120000 }).catch(error => {
     throw new Error(failures.join('\n') || error.message);
   });
   if (process.env.CHECK_STYX_SEEK) {

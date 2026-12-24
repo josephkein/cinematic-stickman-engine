@@ -5,6 +5,7 @@ import { placeCamera, reviewFrame, shotTargets } from '../production/camera-rig.
 import { createStyxActor, defineStyxCharacter, updateStyxCharacters } from './characters.mjs';
 import { applyEnvironmentLighting } from './environment.mjs';
 import { addStyxLighting, configureShadowLight } from './lighting.mjs';
+import { loadLandscape } from './landscape-maps.mjs';
 import { createScenery } from './scenery.mjs';
 import { orchardProps, weather, ease } from './action-stage.mjs';
 import { makeEpisodePost } from '../post.js';
@@ -43,8 +44,16 @@ configureShadowLight(lights.sun, {
 });
 const { seed, strict } = plan.cinematic;
 const environment = plan.assets.environments.find((asset) => asset.id === plan.shots[0].environment);
+const assets = plan.cinematic.landscape === 'natural' ? await loadLandscape(plan, scene) : null;
+if (assets) {
+  lights.sky.intensity = 1.19;
+  lights.ambient.intensity = 0.32;
+  lights.sun.intensity = 3.22;
+  lights.rim.intensity = 0.48;
+  scene.fog.color.set('#c2def1');
+}
 async function buildSet() {
-  if (!environment.path) return createScenery(scene, { environment: environment.id, seed });
+  if (!environment.path) return createScenery(scene, { environment: environment.id, seed, assets });
   const { loadStyxSet } = await import('./set-model.mjs');
   const { root, animations } = await loadStyxSet(scene, new URL(environment.path, document.baseURI));
   const mixer = new T.AnimationMixer(root),
@@ -63,8 +72,8 @@ async function buildSet() {
   };
 }
 const set = await buildSet();
-const climate = set.indoor ? null : weather(scene, lights, seed);
-const props = orchardProps(scene, seed);
+const climate = set.indoor ? null : weather(scene, lights, seed, !!assets);
+const props = orchardProps(scene, seed, assets);
 const actor = createStyxActor(scene, { who: defineStyxCharacter(lead.id, lead), p: [0, 0, 0] });
 const post = plan.cinematic.fast
   ? null
@@ -73,6 +82,7 @@ const post = plan.cinematic.fast
       litCharacters: true,
       bloom: 0.035,
       grain: 0,
+      sceneInk: !assets,
     });
 if (post) post.bokeh.uniforms.aperture.value = 0;
 
@@ -109,8 +119,15 @@ window.frame = (seconds) => {
   });
   const p = [walking ? -1.42 * (1 - f) : 0, onLadder ? Math.min(...feet) : 0, 0];
   set.root.visible = !section || !environment.path;
-  set.update(t, section);
-  climate?.(t, action === 'rain' ? ease(u * 5) : 0);
+  const wet = action === 'rain' ? ease(u * 5) : 0;
+  set.update(t, section, wet);
+  climate?.(t, wet);
+  if (assets) {
+    scene.backgroundRotation.y = 1.35 + t * 0.0017;
+    scene.backgroundIntensity = 0.89 - 0.49 * wet;
+    scene.environmentIntensity = 0.46 - 0.17 * wet;
+    scene.fog.density = 0.019 + wet * 0.029;
+  }
   props.root.visible = haveTree;
   props.ladder.visible = onLadder || action === 'fall';
   props.update(t, {

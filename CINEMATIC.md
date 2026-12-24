@@ -8,7 +8,7 @@ After the recording arrives, measure its duration and align the actual spoken wo
 
 ## First render
 
-Use Node 22 or 24, Python 3, Chrome or Chromium with WebGL2 and FFmpeg with ffprobe. Set CHROME if the executable is in a custom location. Start in the repository root. The following commands work in PowerShell.
+Use Node 22 or 24, Python 3, curl, Chrome or Chromium with WebGL2 and FFmpeg with ffprobe. Set CHROME if the executable is in a custom location. Start in the repository root. The following commands work in PowerShell.
 
 ```powershell
 $e = ".claude/skills/claude-3d-animated-shorts/engine"
@@ -34,6 +34,24 @@ node --test "$e"/production/*.test.* "$e"/styx/*.test.*
 ```
 
 Each episode name must be fresh. Existing folders are protected. The silent demo is 12 seconds at 30 fps. Omitting the flag uses the upstream starter.
+
+## Landscape setup
+
+New `--cinematic` stories default to `"landscape": "natural"`. The character keeps its illustrated outline. The environment uses a daylight HDR sky, indirect light, atmospheric haze, shadowed geometry and physically based materials. The camera follows the same timed shot instructions in either landscape mode.
+
+- **Farm and forest** combine scanned ground and bark with a sloped trail, animated grass, ferns, stones, flowers and ridgelines. Rain darkens the trail and creates ripples. The farm adds papayas, lobed leaves and a textured soil cutaway.
+- **Beach** adds sand, palms, moving waves and foam. **Village and city** use repeated, procedurally built facades with brick, glazing, trim and either tiled roofs or asphalt. **School, house and hospital** retain simple furnishings with wood surfaces. These are starter locations. The orchard has the most detail.
+- The engine builds trees, fruit, buildings and terrain from geometry. It downloads the grass and fern models, surface maps and sky from [Poly Haven](https://polyhaven.com/license). The asset manifest records the authors, CC0 licenses and source pages. A custom GLB uses the sky alone from this catalog.
+
+The first render of each natural episode calls curl over HTTPS to download only the files for its setting from `dl.polyhaven.org`. The orchard uses seven assets, about 20 MB. The engine checks file sizes and SHA-256 hashes against `production/landscape-lock.json`. Verified files remain in the episode's `scene/landscape` directory outside Git. Keep that directory to render the same episode offline. To prepare files ahead of capture, run this after creating the episode.
+
+```sh
+node "$e/production/landscape-assets.mjs" "$ep/scene/plan.json"
+```
+
+If a transfer fails, rerun the command. If a cached file fails validation, move it aside and retry. The renderer preserves unexpected files and stops with the file name. Plan validation alone skips downloads.
+
+For a lighter first render without asset downloads, set `"landscape": "procedural"` in the story before creating the episode. The `fast` switch only changes postprocessing. Older plans without `cinematic.landscape` retain their previous scenery. To upgrade an old story and create a matching source manifest, run the episode creator with a fresh name and the same timed story. For a manually maintained plan set `cinematic.landscape` to `"natural"` and add the entries returned by `credits(plan)` in `production/landscape-assets.mjs` to your existing asset manifest.
 
 ## Timed story input
 
@@ -76,7 +94,7 @@ ffprobe -v error -show_streams "$ep/renders/final.mp4"
 
 ## Controls and limitations
 
-- One lead and one setting per generated starter. Choose farm, forest, village, beach, house, city, school or hospital. These are original procedural starter sets with different levels of detail. For custom work, supply a licensed set via `"setPath":"sets/location.glb"`, place it under the new episode's scene folder and record the source in its manifest. Mark obstructing meshes with the GLTF extra `cameraBlocker: true`. Position the stage at the origin, floor at y=0 and camera toward positive Z looking back at the action. Adapt unusual staging in the episode.
+- One lead and one setting per generated starter. Choose farm, forest, village, beach, house, city, school or hospital. For custom work, supply a licensed set via `"setPath":"sets/location.glb"`, place it under the new episode's scene folder and record the source in its manifest. Mark obstructing meshes with the GLTF extra `cameraBlocker: true`. Position the stage at the origin, floor at y=0 and camera toward positive Z looking back at the action. Adapt unusual staging in the episode.
 - Supported actions include walk, run, speak, hold, shock, detail, reveal, tall, climb, pick, fall, split, bend, roots, rain and grow. The last group is designed around the orchard. A fall tips the ladder. A root shot uses a dedicated soil section. The fruit and limbs are choreographed, with a planar two-link solve and reach diagnostics. These are scripted demonstrations. Arbitrary mechanisms, new objects and continuous physical interactions require scene work.
 - Omit action or environment for simple English and Filipino keyword hints. Review each choice. Hints can mistake a metaphor for a physical action. Specify explicit actions for other languages. An unmatched location defaults to a farm. A generic speaking beat uses mouth movement only during timed words.
 - Optional controls include fps, width, height, seed, captions, strict and fast. Set captions to false to suppress on-screen text. The fast option bypasses the premium postprocessing pass for drafts. Re-enable it for the final by setting fast to false in plan.cinematic.

@@ -6,7 +6,7 @@ import {AOPass, InkPass, LensBlur, GradeEffect as StyxGrade, ColourEffect, LOOK_
 import {updateStyxCharacters} from './styx/characters.mjs';
 import { EffectComposer, RenderPass, EffectPass, BloomEffect, SMAAEffect, SMAAPreset, Effect, BlendFunction } from 'postprocessing';
 
-export function makePost({ renderer, scene, camera, W, H, RAYS_GLSL, vignette = true, grain = .03, litCharacters = false }) {
+export function makePost({ renderer, scene, camera, W, H, RAYS_GLSL, vignette = true, grain = .03, litCharacters = false, sceneInk = true }) {
   const exposure = renderer.toneMappingExposure;
   renderer.toneMapping = THREE.NoToneMapping;   // tone mapping happens in the grade effect (HDR buffer before it)
   const composer = new EffectComposer(renderer, { frameBufferType: THREE.HalfFloatType });
@@ -29,7 +29,7 @@ export function makePost({ renderer, scene, camera, W, H, RAYS_GLSL, vignette = 
   styxGrade.black = LOOK_BLACK;
   const colour = LOOK_COLOUR ? new ColourEffect(LOOK_COLOUR.day) : null;
   composer.addPass(ao);
-  composer.addPass(ink);
+  if (sceneInk) composer.addPass(ink);
   const lensPre = new EffectPass(camera,lens.pre);
   composer.addPass(lensPre);
   const lensMain = new EffectPass(camera,lens.main);
@@ -88,7 +88,7 @@ export function makePost({ renderer, scene, camera, W, H, RAYS_GLSL, vignette = 
     });
     const tod=uniforms.uWarm.value>.17?'golden':'day';
     updateStyxCharacters(scene,camera,seconds,tod,Math.min(.8,uniforms.uTeal.value*.45),{litCharacters});
-    noInkFallback(scene);
+    if (sceneInk) noInkFallback(scene);
     if (colour && LOOK_COLOUR) colour.set(LOOK_COLOUR[tod]);
     styxGrade.set(gradePreset(tod));
     ao.set({focus:lens.focus});
@@ -104,9 +104,9 @@ export function makePost({ renderer, scene, camera, W, H, RAYS_GLSL, vignette = 
 }
 
 /** Existing episode entry points use this to keep their cameras and environment lighting. */
-export function makeEpisodePost(renderer,scene,camera,{vignette=true,grain,litCharacters=true,bloom}={}) {
+export function makeEpisodePost(renderer,scene,camera,{vignette=true,grain,litCharacters=true,bloom,sceneInk=true}={}) {
   const size=renderer.getDrawingBufferSize(new THREE.Vector2());
-  const post=makePost({renderer,scene,camera,W:size.x,H:size.y,vignette,grain,litCharacters});
+  const post=makePost({renderer,scene,camera,W:size.x,H:size.y,vignette,grain,litCharacters,sceneInk});
   post.grade.uniforms.uVig.value=vignette ? .86 : 1;
   post.grade.uniforms.uSat.value=1.02;
   if (Number.isFinite(bloom)) {

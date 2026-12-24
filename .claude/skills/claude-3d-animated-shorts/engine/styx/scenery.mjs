@@ -2,73 +2,10 @@ import * as T from 'three';
 import { createSkyDome, createParkBench, createDecorativeFence } from './environment.mjs';
 import { environments } from '../production/cinematic.mjs';
 
-export function randomStream(seed) {
-  let value = seed >>> 0;
-  return () => (value = (Math.imul(value, 1664525) + 1013904223) >>> 0) / 4294967296;
-}
-
-const cube = new T.BoxGeometry(),
-  stone = new T.IcosahedronGeometry(1, 0);
-const ball = new T.SphereGeometry(1, 12, 9),
-  trunk = new T.CylinderGeometry(0.77, 1, 1, 9);
-export function shape(parent, geometry, color, pos, size, cast = true) {
-  const mat = color.isMaterial ? color : new T.MeshStandardMaterial({ color, roughness: 0.86 });
-  const obj = new T.Mesh(geometry, mat);
-  obj.scale.set(...size);
-  obj.position.set(...pos);
-  obj.castShadow = cast;
-  obj.receiveShadow = true;
-  parent.add(obj);
-  return obj;
-}
-export const box = (parent, ...args) => shape(parent, cube, ...args);
-export const oval = (parent, ...args) => shape(parent, ball, ...args);
-
-// Seeded roughness and height detail. No network requests or canvas dependencies.
-export function surface(color, rand, repeat = 7, relief = 0.018) {
-  const n = 128,
-    pixels = new Uint8Array(n * n * 4);
-  for (let i = 0; i < n * n; i++) {
-    const x = i % n,
-      y = i >> 7;
-    const grain =
-      191 +
-      rand() * 39 +
-      13 * Math.sin(0.098175 * x + Math.cos(y * 0.14726) * 3) +
-      10 * Math.sin(0.19635 * y);
-    pixels.set([grain, grain, grain, 255], 4 * i);
-  }
-  const map = new T.DataTexture(pixels, n, n);
-  map.wrapS = map.wrapT = T.RepeatWrapping;
-  map.repeat.set(repeat, repeat);
-  map.generateMipmaps = true;
-  map.minFilter = T.LinearMipmapLinearFilter;
-  map.magFilter = T.LinearFilter;
-  map.needsUpdate = true;
-  return new T.MeshStandardMaterial({ color, map, bumpMap: map, bumpScale: relief, roughnessMap: map });
-}
-
-// Batch repeated silhouettes into one draw per geometry and material.
-function scatter(parent, geometry, items, shadows = true) {
-  const mesh = new T.InstancedMesh(
-    geometry,
-    new T.MeshStandardMaterial({ side: T.DoubleSide }),
-    items.length,
-  );
-  const pose = new T.Object3D();
-  items.forEach(([color, p, s, rot = [0, 0, 0]], i) => {
-    pose.position.set(...p);
-    pose.scale.set(...s);
-    pose.rotation.set(...rot);
-    pose.updateMatrix();
-    mesh.setMatrixAt(i, pose.matrix);
-    mesh.setColorAt(i, new T.Color(color));
-  });
-  mesh.receiveShadow = true;
-  mesh.castShadow = shadows;
-  parent.add(mesh);
-  return mesh;
-}
+import { randomStream, box, oval, shape, scatter, surface, stone, ball, trunk } from './geometry.mjs';
+export { randomStream, box, oval, shape, surface } from './geometry.mjs';
+import { buildLandscape } from './landscape.mjs';
+import { pbr } from './landscape-maps.mjs';
 
 // Folded blade with a central ridge, drooping tip and irregular lobes.
 export function frond() {
@@ -88,8 +25,8 @@ export function frond() {
   return g;
 }
 
-function furnish(root, kind, rand) {
-  const wood = surface('#c48957', rand, 2);
+function furnish(root, kind, rand, assets) {
+  const wood = assets ? pbr(assets.maps, 'old_wood_floor', '#ffffff', 3, 3) : surface('#c48957', rand, 2);
   box(root, wood, [0, -0.08, 0], [14, 0.16, 15]);
   box(root, '#d8e4d6', [0, 2, -4], [14, 4, 0.15]);
   for (const x of [-4, 4]) {
@@ -126,7 +63,7 @@ function furnish(root, kind, rand) {
   }
 }
 
-export function createScenery(scene, { environment = 'farm', seed = 37 } = {}) {
+export function createScenery(scene, { environment = 'farm', seed = 37, assets = null } = {}) {
   if (!environments.includes(environment)) throw Error('Unknown scenery ' + environment);
   const rand = randomStream(seed),
     root = new T.Group(),
@@ -134,9 +71,10 @@ export function createScenery(scene, { environment = 'farm', seed = 37 } = {}) {
   scene.add(root);
   const indoor = ['school', 'house', 'hospital'].includes(environment);
   if (indoor) {
-    furnish(root, environment, rand);
+    furnish(root, environment, rand, assets);
     return { root, indoor, blockers, update() {} };
   }
+  if (assets) return buildLandscape(root, environment, rand, assets);
   const sky = createSkyDome(root, { radius: 100, cloudCount: 15, birdCount: 5 });
   sky.setColors('#145dcc', '#4fa8ff', '#fff4cc');
   const coast = environment === 'beach',

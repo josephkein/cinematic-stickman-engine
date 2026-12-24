@@ -29,7 +29,8 @@ async function create() {
     fs.writeFileSync(path.join(episode, 'scene', 'plan.json'), JSON.stringify(plan, null, 2) + '\n');
     fs.writeFileSync(path.join(episode, 'scene', 'scene.mjs'), "import '/styx/cinematic-scene.mjs';\n");
   }
-  const manifest = { episode: name, assets: [] };
+  const { credits } = await import('./landscape-assets.mjs');
+  const manifest = { episode: name, assets: credits(plan) };
   fs.writeFileSync(path.join(episode, 'assets-manifest.json'), JSON.stringify(manifest, null, 2) + '\n');
   console.log(episode);
 }

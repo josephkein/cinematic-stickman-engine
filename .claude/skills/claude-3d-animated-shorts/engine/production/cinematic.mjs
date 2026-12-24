@@ -65,6 +65,7 @@ export function directStory({
   captions = true,
   strict = false,
   fast = false,
+  landscape = 'natural',
 } = {}) {
   if (!Array.isArray(beats) || !beats.length) throw Error('Supply timed beats');
   const location = environment ?? inferEnvironment([title, ...beats.map((b) => b.text)].join(' '));
@@ -74,6 +75,7 @@ export function directStory({
   if (!Number.isSafeInteger(seed)) throw Error('Expected integer seed');
   if (setPath !== undefined && (typeof setPath !== 'string' || !/^sets\/[a-z0-9_-]+\.glb$/i.test(setPath)))
     throw Error('Expected sets/name.glb');
+  if (!['natural', 'procedural'].includes(landscape)) throw Error('Expected natural or procedural landscape');
   const plan = {
     title,
     fps,
@@ -82,7 +84,7 @@ export function directStory({
     page: 'index.html',
     profile: 'balanced',
     mode: 'educational',
-    cinematic: { seed, strict, fast },
+    cinematic: { seed, strict, fast, landscape },
     narration: { required: !!words.length },
     assets: {
       environments: [{ id: location, ...(setPath ? { path: setPath } : {}) }],
