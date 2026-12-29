@@ -5,6 +5,8 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { Group, Mesh } from 'three';
+import { mountPortrait } from './portrait.mjs';
 import { registerCharacter } from './cast-registry.mjs';
 import { storyCast, createEpisodeCast } from './episode-cast.cjs';
 import { resident } from './village-cast.cjs';
@@ -27,6 +29,7 @@ test('every drawing registers on an independent rig without changing its base', 
     const part = resident(key, 'sample-' + key);
     const looks = { [part.base]: { hat: 'cap' } },
       shapes = { [part.base]: { w: 1 } };
+    part.look.hat = 'cap'; // Never add a second hat over the painted one.
     const id = registerCharacter(looks, shapes, part.id, part);
     assert.equal(looks[id].portrait, key);
     assert.equal(looks[id].hat, null);
@@ -68,4 +71,41 @@ test('episode creator writes defaults and selected cast, rejects typos before cr
   assert.equal(selected.support.portrait, 'juan');
   assert.throws(() => make('broken', { lead: 'typo' }), /Choose juan/);
   assert.ok(!existsSync(path.join(home, 'broken')));
+});
+
+test('portrait ignores body sway and gaze shifts while keeping expression and actor motion', () => {
+  function render(view, dir, sway) {
+    const root = new Group(), neck = new Group(), head = new Group(), skull = new Mesh();
+    root.add(neck);
+    neck.add(head);
+    head.add(skull);
+    neck.position.set(sway, 0.49 + sway, 0.01);
+    neck.rotation.z = sway;
+    head.position.y = 0.205;
+    const face = new Group(), eyes = new Mesh(), brows = new Mesh(), mouth = new Mesh(), details = new Mesh();
+    if (view !== 'back') {
+      head.add(face);
+      face.add(eyes, brows, mouth, details);
+      face.position.set(sway, sway, 0.002);
+      face.scale.x = 1 - sway;
+      eyes.position.x = brows.position.x = mouth.position.x = sway;
+      brows.position.y = sway;
+    }
+    mountPortrait(root, head, { view, dir, S: 1.2 }, 0.885, view === 'side' ? 0.065 : 0);
+    root.updateMatrixWorld(true);
+    assert.equal(head.parent, root);
+    assert.equal(head.scale.x, dir * 1.2);
+    assert.equal(eyes.position.x, view === 'back' ? 0 : sway);
+    assert.equal(brows.position.y, view === 'back' ? 0 : sway);
+    assert.equal(brows.position.x, 0);
+    assert.equal(mouth.position.x, view === 'side' ? 0.012 : 0);
+    const locked = [skull.matrixWorld.clone(), details.matrixWorld.clone()];
+    root.position.x = 2;
+    root.updateMatrixWorld(true);
+    assert.equal(skull.matrixWorld.elements[12], locked[0].elements[12] + 2);
+    return locked;
+  }
+  for (const view of ['front', 'side', 'back']) {
+    for (const dir of [-1, 1]) assert.deepEqual(render(view, dir, -0.1), render(view, dir, 0.15));
+  }
 });

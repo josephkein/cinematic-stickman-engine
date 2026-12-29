@@ -16,6 +16,8 @@ export function registerCharacter(looks, shapes, id, {base, look = {}, shape = {
   if (portrait !== undefined && !['juan','rosa','carding'].includes(portrait))
     throw new Error('Unknown cast portrait: '+portrait);
   looks[id] = {...looks[base],...look,...(portrait ? {portrait} : {})};
+  // Portrait artwork includes its own hat. Suppress the rig's separate bouncing hat.
+  if (looks[id].portrait) looks[id].hat = null;
   shapes[id] = {...shapes[base],...shape};
   return id;
 }

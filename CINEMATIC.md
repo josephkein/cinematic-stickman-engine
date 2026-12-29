@@ -41,7 +41,7 @@ New episodes open with **Mang Juan** as the lead. His woven salakot, silver side
 
 To change the cast, put `"lead": "rosa"` or `"lead": "carding"` at the top level of a timed story. The keys for either `lead` or `support` are `juan`, `carding`, `rosa` and `auto`. Use `auto` for a seeded appearance. Carding is the default supporting actor unless he leads, in which case Juan supports.
 
-The cinematic starter shows one lead. The two-person starter and custom scenes can use both roles. To stage a second actor, register the support design from `scene/cast.json` with `defineStyxCharacter(support.id, support)`, create the actor, then place and animate it in the episode. Each portrait includes front, side and back artwork. The shared rig animates the eyes, speech, limbs, gaze and contacts.
+The cinematic starter shows one lead. The two-person starter and custom scenes can use both roles. To stage a second actor, register the support design from `scene/cast.json` with `defineStyxCharacter(support.id, support)`, create the actor, then place and animate it in the episode. Each portrait includes front, side and back artwork. All three residents have earless silhouettes. Hair, hats and accessories are drawn into each head and stay fixed during gestures. Only the eyes, brows and mouth animate within the portrait. The head follows whole-body movement and facing changes without independent nodding or tilting.
 
 Previous cast files keep their designs. To recast an existing episode, back up its cast file and copy the desired role from a newly generated cast, preserving the old role ID. To recolor a resident for one story, edit that role's `look` colors in its cast file. Keep the `portrait` field with its matching design.
 

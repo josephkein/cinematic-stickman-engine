@@ -95,18 +95,6 @@ function face(P, L, view) {
     if (juan) path('M-261 -141 L259 -176 L255 -66 Q28 -17 -267 -54Z', '#eaded0', 0);
     g.restore();
   }
-  const ear = (x) => {
-    oval(x, 37, 37, 47, white, 11);
-    g.save();
-    g.translate(x, 37);
-    path('M-16 -2 Q-2 -30 12 -4 Q17 13 1 16', null, 6, '#ad7965');
-    if (rosa) oval(1, 46, 14, 16, '#ffc354', 6);
-    g.restore();
-  };
-  if (!side) {
-    ear(-241);
-    ear(241);
-  }
   if (juan) {
     if (back) {
       path(
@@ -117,16 +105,15 @@ function face(P, L, view) {
       path('M-184 54 Q-158 115 -81 131 M128 99 Q179 83 188 41', null, 11, silver);
     } else if (side) {
       path(
-        'M-253 -127 Q-285 -42 -251 1 L-275 8 Q-263 70 -206 92 L-220 121 Q-161 147 -110 87 L-49 19 Q7 -12 14 -114Z',
+        'M-231 -122 Q-269 -22 -235 44 L-245 38 Q-232 98 -196 118 Q-118 133 -70 29 L-57 47 Q-21 19 -24 -96Z',
         L.hair,
         13,
       );
       path('M-231 -64 Q-228 -3 -186 25 M-193 -72 Q-184 -31 -151 -15', null, 13, silver);
-      ear(-58);
     } else
       mirror(() => {
         path(
-          'M213 -124 Q171 -70 190 -9 L207 -29 Q197 4 213 48 L225 31 L242 56 Q287 -13 246 -136Z',
+          'M215 -127 Q178 -71 188 -14 L204 -30 Q201 13 232 46 Q263 -11 236 -127Z',
           L.hair,
           11,
         );
@@ -143,7 +130,6 @@ function face(P, L, view) {
         16,
       );
       path('M-190 -144 Q-146 -204 -64 -213 M-82 -159 Q-8 -166 33 -210', null, 12, '#734968');
-      if (side) ear(-78);
     }
     g.save();
     g.translate(side ? -171 : back ? 188 : -192, -161);
@@ -157,12 +143,11 @@ function face(P, L, view) {
     if (!back) {
       path(
         side
-          ? 'M-243 -139 L214 -149 Q203 -58 126 -76 L149 -113 Q21 -71 -34 -99 L-61 53 L-230 87 Q-280 0 -243 -139Z'
+          ? 'M-233 -139 L214 -149 Q203 -58 126 -76 L149 -113 Q21 -71 -34 -99 L-60 39 L-96 18 Q-143 82 -238 84 Q-271 -4 -233 -139Z'
           : 'M-251 33 Q-300 -228 -22 -236 Q255 -256 249 32 L195 -95 Q125 -45 77 -90 L107 -114 Q14 -71 -54 -98 Q-127 -43 -192 -92 L-205 10Z',
         L.hair,
         14,
       );
-      if (side) ear(-67);
     }
     g.save();
     g.rotate(0.105);
@@ -294,7 +279,28 @@ function card(L, key, w, h, x, y, draw, head = false) {
   return cards.get(key);
 }
 
-export function applyPortrait(root, L, view, pose) {
+// The rig rebuilds its hierarchy each frame. Mount the complete head on the
+// actor root, outside the shoulder, squash and nod transforms. Only full-body
+// displacement (e.g. a jump or the seated hip height) changes the mount.
+export function mountPortrait(root, head, { view, dir, S }, neckHeight, profileOffset) {
+  const depth = head.parent.position.z;
+  const center = head.position.y;
+  root.add(head);
+  head.position.set(dir * S * profileOffset, S * (neckHeight + center), S * depth);
+  head.rotation.set(0, 0, 0);
+  head.scale.set(dir * S, S, S);
+  if (view === 'back') return;
+  const group = head.children.find((child) => child.isGroup);
+  const side = view === 'side';
+  group.position.set(side ? 0.105 : 0, -0.016, group.position.z);
+  group.scale.set(side ? 0.78 : 1, 1, 1);
+  const [, brows, mouth] = group.children;
+  brows.position.x = 0;
+  mouth.position.x = side ? 0.012 : 0;
+}
+
+export function applyPortrait(root, L, frame, pose, rig, person) {
+  const { view } = frame;
   const head = root.getObjectByName('head');
   const torso = head?.parent?.parent;
   const body = torso?.children.find((o) => o.isMesh);
@@ -307,11 +313,13 @@ export function applyPortrait(root, L, view, pose) {
   skull.material = card(L, 'head-' + view, 820, 840, 410, 474, (p) => face(p, L, view), true);
   skull.scale.set(0.82, 0.84, 1);
   skull.position.y = 0.054;
+  let neckHeight = rig.T + rig.S + rig.FH + rig.NECK;
+  if (person.sit) neckHeight = torso.parent.position.y + rig.NECK;
+  // Follow the jump and landing without stretching the artwork.
+  if (person.act === 'bounce') neckHeight = (torso.parent.position.y + rig.NECK) * pose.sq;
+  const offset = view === 'side' && L.portrait === 'juan' && !person.sit ? 0.065 : 0;
+  mountPortrait(root, head, frame, neckHeight, offset);
   if (view === 'back') return;
-  const limit = view === 'side' ? 0.105 : 0.061;
-  faceGroup.position.x = T.MathUtils.clamp(faceGroup.position.x, -limit, limit);
-  // Leave clearance for the woven brim, including raised brows on speech frames.
-  faceGroup.position.y = T.MathUtils.clamp(faceGroup.position.y - 0.016, -0.035, -0.012);
   const [, brows, mouth, details] = faceGroup.children;
   details.material = card(L, 'details', 440, 400, 220, 200, (p) => features(p, L));
   details.scale.set(0.44, 0.4, 1);
