@@ -4,6 +4,8 @@ A derivative of [12valor's engine](https://github.com/12valor/3d-stickman-animat
 
 **[Start with the cinematic guide](CINEMATIC.md)** for the orchard demo, timed narration, subtitles, camera direction, eight starter settings and QA. Ask a coding agent working in this checkout to “Start a cinematic stickman short and suggest five original topics.” The agent waits for your topic selection and voice-over.
 
+New episodes star [Mang Juan, Mang Carding and Aling Rosa](CINEMATIC.md#recurring-cast) in selectable roles, with Mang Juan as the default lead.
+
 New `--cinematic` episodes use the natural landscape preset. The first orchard render downloads about 20 MB with curl. See [landscape setup and offline mode](CINEMATIC.md#landscape-setup) for the asset list and options.
 
 ## Original engine capabilities

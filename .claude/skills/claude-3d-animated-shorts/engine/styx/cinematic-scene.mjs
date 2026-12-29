@@ -160,6 +160,12 @@ window.frame = (seconds) => {
     props.prize.position.set(0.32 + 0.024 * pull, 2 - 0.245 * pull, 0.038);
     contacts.rightHand = [0.21 + 0.11 * reach + 0.024 * pull, 2.18 - 0.18 * reach - 0.245 * pull, 0.025];
   }
+  const pleased =
+    lead.portrait &&
+    (action === 'reveal' ||
+      action === 'grow' ||
+      (picking && u > 0.62) ||
+      (action === 'walk' && lead.portrait === 'juan'));
   Object.assign(actor.state, {
     p,
     act: walking
@@ -173,7 +179,7 @@ window.frame = (seconds) => {
             : action === 'tall'
               ? 'point'
               : 'idle',
-    expr: action === 'shock' || action === 'fall' ? 'surprised' : 'proud',
+    expr: action === 'shock' || action === 'fall' ? 'surprised' : pleased ? 'happy' : 'proud',
     talk: action === 'speak' && !!plan.narration.words?.some((word) => active(frame, word)),
     view: walking ? 'side' : 'front',
     dir: 1,

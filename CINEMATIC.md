@@ -35,6 +35,16 @@ node --test "$e"/production/*.test.* "$e"/styx/*.test.*
 
 Each episode name must be fresh. Existing folders are protected. The silent demo is 12 seconds at 30 fps. Omitting the flag uses the upstream starter.
 
+## Recurring cast
+
+New episodes open with **Mang Juan** as the lead. His woven salakot, silver side hair, expressive gray eyebrows, mustache, smile lines and slight forward lean in profile carry across scenes. His blue work shirt has a sprout pocket and a red neckerchief. **Mang Carding** wears a red sprout cap, striped shirt and checked shoulder towel. **Aling Rosa** has a high bun, flower, cat-eye frames and green apron.
+
+To change the cast, put `"lead": "rosa"` or `"lead": "carding"` at the top level of a timed story. The keys for either `lead` or `support` are `juan`, `carding`, `rosa` and `auto`. Use `auto` for a seeded appearance. Carding is the default supporting actor unless he leads, in which case Juan supports.
+
+The cinematic starter shows one lead. The two-person starter and custom scenes can use both roles. To stage a second actor, register the support design from `scene/cast.json` with `defineStyxCharacter(support.id, support)`, create the actor, then place and animate it in the episode. Each portrait includes front, side and back artwork. The shared rig animates the eyes, speech, limbs, gaze and contacts.
+
+Previous cast files keep their designs. To recast an existing episode, back up its cast file and copy the desired role from a newly generated cast, preserving the old role ID. To recolor a resident for one story, edit that role's `look` colors in its cast file. Keep the `portrait` field with its matching design.
+
 ## Landscape setup
 
 New `--cinematic` stories default to `"landscape": "natural"`. The character keeps its illustrated outline. The environment uses a daylight HDR sky, indirect light, atmospheric haze, shadowed geometry and physically based materials. The camera follows the same timed shot instructions in either landscape mode.

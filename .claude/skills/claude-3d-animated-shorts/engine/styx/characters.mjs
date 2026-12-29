@@ -1,3 +1,4 @@
+import {applyPortrait} from './portrait.mjs';
 import {pinLimb} from './action-stage.mjs';
 import * as THREE from 'three';
 import {Character, LOOKS, SHAPES, LOOK_LIGHT, setFaceLight, withCardTree} from './local/kit.mjs';
@@ -268,12 +269,19 @@ export function updateStyxCharacters(scene, camera, seconds, tod='day', mood=0, 
       };
     }
     if (!slot.parent) scene.add(slot);
+    const look=LOOKS[person.who];
     let poseSnapshot;
-    const poseInput=diagnostics ? (pose,view)=>{
+    const poseInput=diagnostics || look.portrait ? (pose,view)=>{
       overridePose?.(pose,view);
+      // A slight forward lean and lifted chin in profile, without moving pinned hands or feet.
+      if (look.portrait==='juan' && view.view==='side' && !legacy && !person.sit) {
+        pose.lean+=.075;
+        pose.hd+=.048;
+      }
       poseSnapshot={view,pose};
     } : overridePose;
     const visual=withCardTree(cache,()=>Character({c:renderPerson,f:frame,cam:cameraPosition,vel:actor.velocity,overridePose:poseInput,scale}));
+    if (look.portrait) applyPortrait(visual,look,poseSnapshot.view.view,poseSnapshot.pose);
     if (diagnostics) diagnostics.push({who:person.who,p:person.p,meshes:cache.meshes.length,inView:slot.visible,pose:poseSnapshot});
     if (visual.parent!==slot) {
       slot.clear();
